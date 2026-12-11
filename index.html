@@ -127,7 +127,7 @@
             <span data-i18n="driverLabel" class="bg-slate-800 text-white px-2.5 py-1 rounded">☸️ ড্রাইভার</span>
           </div>
 
-          <div id="seatGridContainer" class="space-y-2.5 max-w-[260px] mx-auto"></div>
+          <div id="seatGridContainer" class="space-y-2.5 max-w-[280px] mx-auto"></div>
         </div>
 
         <div class="md:col-span-7 flex flex-col justify-between">
@@ -284,7 +284,7 @@
         duplicateTrxAlert: "দুঃখিত! এই Transaction ID (TrxID) ইতিমধ্যে ব্যবহার করা হয়েছে। একই ট্রাঞ্জেকশন আইডি দিয়ে দ্বিতীয়বার বুকিং করা যাবে না।",
         bookingSuccessAlert: "অভিনন্দন! আপনার বুকিং রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন পেমেন্ট যাচাই করে কনফার্ম করলেই 'আমার টিকিট' অপশন থেকে টিকিট ডাউনলোড করতে পারবেন।",
         statusConfirmed: "✓ কনফার্মড (Confirmed)",
-        statusRejected: "✕ বাতিল (Rejected)",
+        statusRejected: "✕ বাতিল (Cancelled/Rejected)",
         statusPending: "⏳ পেমেন্ট যাচাই চলছে (Pending)",
         ticketPassenger: "যাত্রীর নাম",
         ticketSeats: "সিট নম্বর",
@@ -343,7 +343,7 @@
         duplicateTrxAlert: "Sorry! This Transaction ID (TrxID) has already been used. You cannot use the same TrxID twice.",
         bookingSuccessAlert: "Congratulations! Your booking request is submitted. Once admin verifies payment, you can download your ticket from 'My Tickets'.",
         statusConfirmed: "✓ Confirmed",
-        statusRejected: "✕ Rejected",
+        statusRejected: "✕ Cancelled / Rejected",
         statusPending: "⏳ Pending Verification",
         ticketPassenger: "Passenger Name",
         ticketSeats: "Seat No",
@@ -541,54 +541,95 @@
       if (modalUnsubscribe) modalUnsubscribe();
     };
 
+    // সিট ম্যাপ তৈরি (ম্যানুয়াল সিট সংখ্যা ও শেষ সারিতে ৫টি সিট সাপোর্টসহ)
     function renderSeatGrid() {
       const grid = document.getElementById('seatGridContainer');
       grid.innerHTML = '';
 
-      const totalSeats = activeTripData.totalSeats || 36;
-      const rows = Math.ceil(totalSeats / 4);
-      const rowLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+      const totalSeats = activeTripData.totalSeats || 40;
+      const hasLastRow5 = activeTripData.hasLastRow5 || false;
+      const rowLetters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P'];
       const occupiedMap = activeTripData.seats || {};
 
       selectedSeats = selectedSeats.filter(s => !occupiedMap[s]);
       updateFareSummary();
 
-      for (let r = 0; r < rows; r++) {
-        const rowDiv = document.createElement('div');
-        rowDiv.className = 'grid grid-cols-5 gap-2 items-center';
+      const createSeatButton = (seatNo) => {
+        const seatInfo = occupiedMap[seatNo];
+        const isSelected = selectedSeats.includes(seatNo);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = seatNo;
+        btn.className = 'py-2 rounded-lg font-bold text-xs border-2 transition shadow-sm ';
 
-        for (let c = 1; c <= 4; c++) {
-          if (c === 3) {
-            const aisle = document.createElement('div');
-            rowDiv.appendChild(aisle);
-          }
-
-          const seatNo = `${rowLetters[r]}${c}`;
-          const seatInfo = occupiedMap[seatNo];
-          const isSelected = selectedSeats.includes(seatNo);
-
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = seatNo;
-          btn.className = 'py-2 rounded-lg font-bold text-xs border-2 transition shadow-sm ';
-
-          if (seatInfo?.status === 'confirmed') {
-            btn.className += 'bg-red-500 border-red-600 text-white cursor-not-allowed opacity-90';
-            btn.disabled = true;
-          } else if (seatInfo?.status === 'pending') {
-            btn.className += 'bg-amber-400 border-amber-500 text-slate-900 cursor-not-allowed';
-            btn.disabled = true;
-          } else if (isSelected) {
-            btn.className += 'bg-emerald-500 border-emerald-600 text-white scale-105';
-            btn.addEventListener('click', () => toggleSeat(seatNo));
-          } else {
-            btn.className += 'bg-white border-slate-300 text-slate-700 hover:border-indigo-500';
-            btn.addEventListener('click', () => toggleSeat(seatNo));
-          }
-
-          rowDiv.appendChild(btn);
+        if (seatInfo?.status === 'confirmed') {
+          btn.className += 'bg-red-500 border-red-600 text-white cursor-not-allowed opacity-90';
+          btn.disabled = true;
+        } else if (seatInfo?.status === 'pending') {
+          btn.className += 'bg-amber-400 border-amber-500 text-slate-900 cursor-not-allowed';
+          btn.disabled = true;
+        } else if (isSelected) {
+          btn.className += 'bg-emerald-500 border-emerald-600 text-white scale-105';
+          btn.addEventListener('click', () => toggleSeat(seatNo));
+        } else {
+          btn.className += 'bg-white border-slate-300 text-slate-700 hover:border-indigo-500';
+          btn.addEventListener('click', () => toggleSeat(seatNo));
         }
-        grid.appendChild(rowDiv);
+        return btn;
+      };
+
+      let remaining = totalSeats;
+      let r = 0;
+
+      if (hasLastRow5 && totalSeats >= 5) {
+        while (remaining > 5) {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'grid grid-cols-5 gap-2 items-center';
+          const cols = Math.min(4, remaining - 5);
+
+          for (let c = 1; c <= 4; c++) {
+            if (c === 3) {
+              rowDiv.appendChild(document.createElement('div'));
+            }
+            if (c <= cols) {
+              rowDiv.appendChild(createSeatButton(`${rowLetters[r]}${c}`));
+              remaining--;
+            } else {
+              rowDiv.appendChild(document.createElement('div'));
+            }
+          }
+          grid.appendChild(rowDiv);
+          r++;
+        }
+
+        // একদম শেষ সারিতে ৫টি সিট (গ্যাপ ছাড়া পাশাপাশি)
+        const lastRowDiv = document.createElement('div');
+        lastRowDiv.className = 'grid grid-cols-5 gap-1.5 items-center pt-1 border-t border-slate-300';
+        for (let c = 1; c <= 5; c++) {
+          lastRowDiv.appendChild(createSeatButton(`${rowLetters[r]}${c}`));
+        }
+        grid.appendChild(lastRowDiv);
+
+      } else {
+        while (remaining > 0) {
+          const rowDiv = document.createElement('div');
+          rowDiv.className = 'grid grid-cols-5 gap-2 items-center';
+          const cols = Math.min(4, remaining);
+
+          for (let c = 1; c <= 4; c++) {
+            if (c === 3) {
+              rowDiv.appendChild(document.createElement('div'));
+            }
+            if (c <= cols) {
+              rowDiv.appendChild(createSeatButton(`${rowLetters[r]}${c}`));
+              remaining--;
+            } else {
+              rowDiv.appendChild(document.createElement('div'));
+            }
+          }
+          grid.appendChild(rowDiv);
+          r++;
+        }
       }
     }
 
