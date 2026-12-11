@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Bus Ticketing Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 10px;
+        background: white !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen pb-20 md:pb-8">
+
+  <header class="bg-indigo-700 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex justify-between items-center">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">🚌</span>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">অ্যাডমিন ড্যাশবোর্ড</h1>
+          <p class="text-xs text-indigo-200">ফ্লিট, সিডিউল ও বুকিং কন্ট্রোল</p>
+        </div>
+      </div>
+      <button id="logoutBtn" class="bg-indigo-800 hover:bg-red-600 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition">
+        লগআউট
+      </button>
+    </div>
+
+    <nav class="bg-indigo-800/90 border-t border-indigo-600 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-2 flex space-x-1">
+        <button onclick="switchTab('bookings')" id="tab-bookings" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-white text-white whitespace-nowrap">
+          💳 পেমেন্ট যাচাই <span id="pendingBadge" class="ml-1 bg-amber-400 text-slate-900 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+        <button onclick="switchTab('trips')" id="tab-trips" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap">
+          🗓️ সিডিউল তৈরি
+        </button>
+        <button onclick="switchTab('buses')" id="tab-buses" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap">
+          🚍 বাস ও রুট
+        </button>
+        <button onclick="switchTab('print')" id="tab-print" class="tab-btn px-4 py-3 text-sm font-semibold border-b-2 border-transparent text-indigo-200 hover:text-white whitespace-nowrap">
+          🖨️ ট্রিপ শিট প্রিন্ট
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-6">
+
+    <section id="sec-bookings" class="tab-section space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <h2 class="text-xl font-bold text-slate-800">বুকিং ও পেমেন্ট রিকোয়েস্ট</h2>
+        <select id="bookingFilter" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
+          <option value="pending">অপেক্ষমাণ (Pending)</option>
+          <option value="confirmed">কনফার্মড (Confirmed)</option>
+          <option value="all">সকল বুকিং</option>
+        </select>
+      </div>
+      <div id="bookingsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <p class="text-slate-500">লোড হচ্ছে...</p>
+      </div>
+    </section>
+
+    <section id="sec-trips" class="tab-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">নতুন বাস সিডিউল (Trip) যোগ করুন</h2>
+        <form id="createTripForm" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">বাস সিলেক্ট করুন</label>
+            <select id="tripBusSelect" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">যাত্রার তারিখ</label>
+            <input type="date" id="tripDate" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">ছাড়ার সময় (Departure Time)</label>
+            <input type="text" id="tripTime" placeholder="যেমন: 10:30 PM" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow">
+              + সিডিউল পাবলিশ করুন
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">চলমান সিডিউল তালিকা</h3>
+        <div id="tripsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="sec-buses" class="tab-section hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">নতুন বাস ও রুট যুক্ত করুন</h2>
+        <form id="addBusForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">বাসের নাম</label>
+            <input type="text" id="busName" placeholder="যেমন: হানিফ এন্টারপ্রাইজ" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">কোচ / গাড়ি নম্বর</label>
+            <input type="text" id="coachNo" placeholder="যেমন: 405-AC" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">বাসের ধরন ও সিট সংখ্যা</label>
+            <select id="busType" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+              <option value="Non-AC (36 Seats)|36|2x2">Non-AC (৩৬ সিট - 2x2)</option>
+              <option value="Non-AC (40 Seats)|40|2x2">Non-AC (৪০ সিট - 2x2)</option>
+              <option value="AC Business (28 Seats)|28|1x2">AC Business (২৮ সিট - 1x2)</option>
+              <option value="AC Economy (36 Seats)|36|2x2">AC Economy (৩৬ সিট - 2x2)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">যাত্রা শুরু (From)</label>
+            <input type="text" id="fromCity" placeholder="যেমন: ঢাকা" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">গন্তব্য (To)</label>
+            <input type="text" id="toCity" placeholder="যেমন: যশোর" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">প্রতি সিট ভাড়া (টাকা)</label>
+            <input type="number" id="seatFare" placeholder="যেমন: 850" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-sm font-semibold text-slate-700 mb-1">বোর্ডিং পয়েন্ট ও স্টপেজসমূহ (কমা দিয়ে লিখুন)</label>
+            <input type="text" id="boardingPoints" placeholder="যেমন: আব্দুল্লাহপুর (১০:০০ PM), গাবতলী (১০:৪৫ PM), সাভার (১১:১৫ PM)" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-sm font-semibold text-slate-700 mb-1">নামার স্থান / ড্রপিং পয়েন্ট (কমা দিয়ে লিখুন)</label>
+            <input type="text" id="droppingPoints" placeholder="যেমন: মনিহার কাউন্টার, নিউ মার্কেট যশোর" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div class="md:col-span-3">
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow">
+              ✓ বাস ও রুট সেভ করুন
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <h3 class="text-lg font-bold text-slate-800 mb-4">সংরক্ষিত বাসসমূহ</h3>
+        <div id="busesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <section id="sec-print" class="tab-section hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 no-print">
+        <h2 class="text-lg font-bold text-slate-800 mb-3">বাস অনুযায়ী প্যাসেঞ্জার চার্ট তৈরি ও প্রিন্ট</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">তারিখ নির্বাচন করুন</label>
+            <input type="date" id="printDateFilter" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">নির্দিষ্ট বাস / ট্রিপ নির্বাচন করুন</label>
+            <select id="printTripSelect" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+              <option value="">প্রথমে তারিখ সিলেক্ট করুন</option>
+            </select>
+          </div>
+          <div>
+            <button onclick="window.print()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 px-5 rounded-xl shadow flex items-center justify-center gap-2">
+              🖨️ A4 শিট প্রিন্ট / PDF সেভ করুন
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="printArea" class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-300">
+        <div id="manifestContent" class="text-center text-slate-500 py-10">
+          উপরে তারিখ এবং বাস নির্বাচন করলে এখানে প্রিন্ট-রেডি প্যাসেঞ্জার তালিকা চলে আসবে।
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
