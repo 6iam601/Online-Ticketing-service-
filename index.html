@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBus BD - অনলাইন বাস টিকিট বুকিং</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #ticketPrintArea, #ticketPrintArea * { visibility: visible; }
+      #ticketPrintArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 15px;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen pb-16">
+
+  <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white shadow-lg sticky top-0 z-40 no-print">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="showSection('search')">
+        <span class="text-2xl bg-white/20 p-1.5 rounded-xl">🚌</span>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-wide">SmartBus BD</h1>
+          <p class="text-[11px] text-blue-100">নিরাপদ ও সহজ অনলাইন টিকিটিং</p>
+        </div>
+      </div>
+      <button onclick="showSection('mytickets')" class="bg-white text-indigo-700 hover:bg-blue-50 font-bold px-3.5 py-2 rounded-xl text-xs md:text-sm shadow transition flex items-center gap-1.5">
+        🎫 আমার টিকিট
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-5">
+
+    <div id="section-search" class="space-y-6">
+      <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200/80">
+        <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+          🔍 আপনার গন্তব্য ও তারিখ নির্বাচন করুন
+        </h2>
+        <form id="searchForm" class="grid grid-cols-1 md:grid-cols-4 gap-3.5 items-end">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">যাত্রা শুরু (From)</label>
+            <input type="text" id="searchFrom" placeholder="যেমন: ঢাকা (খালি রাখলে সব দেখাবে)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+          
