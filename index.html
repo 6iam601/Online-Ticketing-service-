@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartBus BD - অনলাইন বাস টিকিট বুকিং</title>
+  <title>SmartBus BD - Online Bus Ticketing</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -25,19 +25,22 @@
 <body class="bg-slate-50 min-h-screen pb-16">
 
   <header class="bg-gradient-to-r from-indigo-700 to-blue-600 text-white shadow-lg sticky top-0 z-40 no-print">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="showSection('search')">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex justify-between items-center gap-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="showSection('search')">
         <span class="text-2xl bg-white/20 p-1.5 rounded-xl">🚌</span>
         <div>
-          <h1 class="font-bold text-lg leading-tight tracking-wide">SmartBus BD</h1>
-          <p class="text-[11px] text-blue-100">নিরাপদ ও সহজ অনলাইন টিকিটিং</p>
+          <h1 class="font-bold text-base md:text-lg leading-tight tracking-wide">SmartBus BD</h1>
+          <p data-i18n="tagline" class="text-[11px] text-blue-100">নিরাপদ ও সহজ অনলাইন টিকিটিং</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="showSection('mytickets')" class="bg-white text-indigo-700 hover:bg-blue-50 font-bold px-3 py-2 rounded-xl text-xs md:text-sm shadow transition flex items-center gap-1">
+      <div class="flex items-center gap-1.5 md:gap-2">
+        <button onclick="toggleLanguage()" id="langToggleBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-2.5 py-1.5 rounded-xl text-xs shadow transition">
+          🌐 EN
+        </button>
+        <button onclick="showSection('mytickets')" data-i18n="myTicketsBtn" class="bg-white text-indigo-700 hover:bg-blue-50 font-bold px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm shadow transition">
           🎫 আমার টিকিট
         </button>
-        <a href="./admin/login.html" class="bg-indigo-900/60 hover:bg-indigo-950 text-white border border-indigo-400/40 font-semibold px-3 py-2 rounded-xl text-xs md:text-sm transition">
+        <a href="./admin/login.html" class="bg-indigo-900/60 hover:bg-indigo-950 text-white border border-indigo-400/40 font-semibold px-2.5 py-1.5 md:py-2 rounded-xl text-xs transition">
           🔐 Admin
         </a>
       </div>
@@ -48,27 +51,27 @@
 
     <div id="section-search" class="space-y-6">
       <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200/80">
-        <h2 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+        <h2 data-i18n="searchHeading" class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
           🔍 আপনার গন্তব্য ও তারিখ নির্বাচন করুন
         </h2>
         <form id="searchForm" class="grid grid-cols-1 md:grid-cols-4 gap-3.5 items-end">
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">যাত্রা শুরু (From)</label>
-            <input type="text" id="searchFrom" placeholder="যেমন: ঢাকা (খালি রাখলে সব দেখাবে)"
+            <label data-i18n="fromLabel" class="block text-xs font-bold text-slate-600 mb-1">যাত্রা শুরু (From)</label>
+            <input type="text" id="searchFrom" data-i18n-ph="fromPh" placeholder="যেমন: ঢাকা (খালি রাখলে সব দেখাবে)"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">গন্তব্য (To)</label>
-            <input type="text" id="searchTo" placeholder="যেমন: যশোর"
+            <label data-i18n="toLabel" class="block text-xs font-bold text-slate-600 mb-1">গন্তব্য (To)</label>
+            <input type="text" id="searchTo" data-i18n-ph="toPh" placeholder="যেমন: যশোর"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">যাত্রার তারিখ</label>
+            <label data-i18n="dateLabel" class="block text-xs font-bold text-slate-600 mb-1">যাত্রার তারিখ</label>
             <input type="date" id="searchDate" required
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
           </div>
           <div>
-            <button type="submit"
+            <button type="submit" data-i18n="searchBtn"
               class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-5 rounded-xl shadow-md transition">
               বাস খুঁজুন
             </button>
@@ -76,23 +79,19 @@
         </form>
       </div>
 
-      <div id="busResultsContainer" class="space-y-4">
-        <div class="text-center py-10 text-slate-400 bg-white rounded-2xl border border-dashed border-slate-300">
-          তারিখ সিলেক্ট করে <strong>"বাস খুঁজুন"</strong> বাটনে ক্লিক করুন
-        </div>
-      </div>
+      <div id="busResultsContainer" class="space-y-4"></div>
     </div>
 
     <div id="section-mytickets" class="hidden space-y-5">
       <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 no-print">
         <div class="flex justify-between items-center mb-4">
-          <h2 class="text-lg font-bold text-slate-800">🎫 আপনার বুকিং ও ই-টিকিট খুঁজুন</h2>
-          <button onclick="showSection('search')" class="text-indigo-600 text-sm font-semibold hover:underline">← ফিরে যান</button>
+          <h2 data-i18n="findTicketHeading" class="text-lg font-bold text-slate-800">🎫 আপনার বুকিং ও ই-টিকিট খুঁজুন</h2>
+          <button onclick="showSection('search')" data-i18n="backBtn" class="text-indigo-600 text-sm font-semibold hover:underline">← ফিরে যান</button>
         </div>
         <form id="checkTicketForm" class="flex flex-col sm:flex-row gap-3">
-          <input type="tel" id="lookupPhone" required placeholder="বুকিংয়ের সময় দেওয়া মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)"
+          <input type="tel" id="lookupPhone" required data-i18n-ph="lookupPh" placeholder="বুকিংয়ের সময় দেওয়া মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)"
             class="flex-1 px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
-          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow">
+          <button type="submit" data-i18n="viewTicketBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow">
             টিকিট দেখুন
           </button>
         </form>
@@ -106,8 +105,8 @@
     <div class="bg-white max-w-4xl mx-auto rounded-2xl shadow-2xl overflow-hidden my-4">
       <div class="bg-indigo-700 text-white px-5 py-4 flex justify-between items-center">
         <div>
-          <h3 id="modalBusTitle" class="font-bold text-lg">বাসের নাম</h3>
-          <p id="modalBusSub" class="text-xs text-indigo-200">রুট ও সময়</p>
+          <h3 id="modalBusTitle" class="font-bold text-lg">Bus Name</h3>
+          <p id="modalBusSub" class="text-xs text-indigo-200">Route & Time</p>
         </div>
         <button onclick="closeSeatModal()" class="bg-white/20 hover:bg-white/30 w-8 h-8 rounded-full font-bold text-lg">✕</button>
       </div>
@@ -115,15 +114,15 @@
       <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-6">
         <div class="md:col-span-5 bg-slate-100 p-4 rounded-2xl border border-slate-200">
           <div class="flex justify-around text-xs font-semibold mb-4 bg-white p-2.5 rounded-xl border border-slate-200">
-            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-white border-2 border-slate-400 inline-block"></span> খালি</span>
-            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> সিলেক্টেড</span>
-            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> পেন্ডিং</span>
-            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> বুকড</span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-white border-2 border-slate-400 inline-block"></span> <span data-i18n="seatFree">খালি</span></span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> <span data-i18n="seatSelected">সিলেক্টেড</span></span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> <span data-i18n="seatPending">পেন্ডিং</span></span>
+            <span class="flex items-center gap-1"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> <span data-i18n="seatBooked">বুকড</span></span>
           </div>
 
           <div class="flex justify-between items-center px-3 py-2 mb-3 border-b-2 border-dashed border-slate-300 text-xs font-bold text-slate-500">
-            <span class="bg-slate-200 px-2.5 py-1 rounded">🚪 গেট</span>
-            <span class="bg-slate-800 text-white px-2.5 py-1 rounded">☸️ ড্রাইভার</span>
+            <span data-i18n="gateLabel" class="bg-slate-200 px-2.5 py-1 rounded">🚪 গেট</span>
+            <span data-i18n="driverLabel" class="bg-slate-800 text-white px-2.5 py-1 rounded">☸️ ড্রাইভার</span>
           </div>
 
           <div id="seatGridContainer" class="space-y-2.5 max-w-[260px] mx-auto"></div>
@@ -133,23 +132,23 @@
           <form id="bookingSubmitForm" class="space-y-4">
             <div class="bg-indigo-50 border border-indigo-200 p-3.5 rounded-xl flex justify-between items-center">
               <div>
-                <p class="text-xs text-indigo-700 font-semibold">নির্বাচিত সিটসমূহ:</p>
+                <p data-i18n="selectedSeatsTitle" class="text-xs text-indigo-700 font-semibold">নির্বাচিত সিটসমূহ:</p>
                 <p id="selectedSeatsDisplay" class="font-bold text-indigo-950 text-base">কোনো সিট সিলেক্ট করা হয়নি</p>
               </div>
               <div class="text-right">
-                <p class="text-xs text-indigo-700 font-semibold">সর্বমোট ভাড়া:</p>
-                <p id="totalFareDisplay" class="font-bold text-emerald-700 text-xl">৳০</p>
+                <p data-i18n="totalFareTitle" class="text-xs text-indigo-700 font-semibold">সর্বমোট ভাড়া:</p>
+                <p id="totalFareDisplay" class="font-bold text-emerald-700 text-xl">৳0</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">যাত্রীর পূর্ণ নাম *</label>
-                <input type="text" id="passengerName" required placeholder="আপনার নাম লিখুন"
+                <label data-i18n="passengerNameLabel" class="block text-xs font-bold text-slate-700 mb-1">যাত্রীর পূর্ণ নাম *</label>
+                <input type="text" id="passengerName" required data-i18n-ph="passengerNamePh" placeholder="আপনার নাম লিখুন"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল নম্বর *</label>
+                <label data-i18n="passengerPhoneLabel" class="block text-xs font-bold text-slate-700 mb-1">মোবাইল নম্বর *</label>
                 <input type="tel" id="passengerPhone" required placeholder="017XXXXXXXX"
                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
               </div>
@@ -157,18 +156,18 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">বোর্ডিং পয়েন্ট *</label>
+                <label data-i18n="boardingLabel" class="block text-xs font-bold text-slate-700 mb-1">বোর্ডিং পয়েন্ট *</label>
                 <select id="boardingSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
               </div>
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">নামার স্থান (গন্তব্য) *</label>
+                <label data-i18n="droppingLabel" class="block text-xs font-bold text-slate-700 mb-1">নামার স্থান (গন্তব্য) *</label>
                 <select id="droppingSelect" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
               </div>
             </div>
 
             <div class="bg-amber-50 border border-amber-300 p-4 rounded-xl space-y-3">
               <div class="flex flex-wrap justify-between items-center gap-2">
-                <span class="text-xs font-bold text-amber-900">💳 পেমেন্ট মাধ্যম নির্বাচন করুন:</span>
+                <span data-i18n="payMethodTitle" class="text-xs font-bold text-amber-900">💳 পেমেন্ট মাধ্যম নির্বাচন করুন:</span>
                 <div class="flex gap-2">
                   <label class="cursor-pointer">
                     <input type="radio" name="payMethod" value="bKash" checked class="peer hidden">
@@ -187,29 +186,29 @@
 
               <div class="bg-white p-2.5 rounded-lg border border-amber-200 text-xs text-slate-700 flex justify-between items-center">
                 <div>
-                  <p>নিচের নম্বরে <strong>Send Money / Payment</strong> করুন:</p>
+                  <p data-i18n="sendMoneyInstruction">নিচের নম্বরে Send Money / Payment করুন:</p>
                   <p id="merchantNumberText" class="font-bold text-base text-slate-900 tracking-wider">01316022355</p>
                 </div>
-                <button type="button" onclick="copyMerchantNumber()" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                <button type="button" onclick="copyMerchantNumber()" data-i18n="copyBtn" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
                   কপি করুন
                 </button>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">যে নম্বর থেকে টাকা পাঠিয়েছেন *</label>
+                  <label data-i18n="senderNumberLabel" class="block text-xs font-bold text-slate-700 mb-1">যে নম্বর থেকে টাকা পাঠিয়েছেন *</label>
                   <input type="tel" id="senderNumber" required placeholder="01XXXXXXXXX"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                 </div>
                 <div>
                   <label class="block text-xs font-bold text-slate-700 mb-1">Transaction ID (TrxID) *</label>
-                  <input type="text" id="trxId" required placeholder="যেমন: BHG89K2L1P"
+                  <input type="text" id="trxId" required placeholder="BHG89K2L1P"
                     class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase bg-white">
                 </div>
               </div>
             </div>
 
-            <button type="submit" id="confirmBookingBtn"
+            <button type="submit" id="confirmBookingBtn" data-i18n="confirmBookingBtn"
               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition text-base">
               ✓ টিকিট বুকিং নিশ্চিত করুন
             </button>
