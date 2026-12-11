@@ -160,7 +160,7 @@ window.toggleLanguage = () => {
   if (phone) fetchMyTickets(phone);
 };
 
-// From এবং To শহরের অটো-সাজেশন লোড করা (এড করা বাস ও ট্রিপ থেকে)
+// From এবং To শহরের অটো-সাজেশন লোড করা
 function loadCitySuggestions() {
   const fromSet = new Set();
   const toSet = new Set();
@@ -226,6 +226,17 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
   loadBusesForDate();
 });
 
+// সরাসরি বাটন ক্লিক ডিটেক্ট করার জন্য ইভেন্ট লিসেনার
+document.getElementById('busResultsContainer').addEventListener('click', (e) => {
+  const btn = e.target.closest('.open-seat-btn');
+  if (btn) {
+    const tripId = btn.getAttribute('data-trip-id');
+    if (tripId) {
+      openSeatModal(tripId);
+    }
+  }
+});
+
 function loadBusesForDate() {
   const dict = I18N[currentLang];
   const fromQuery = document.getElementById('searchFrom').value.trim().toLowerCase();
@@ -275,8 +286,8 @@ function loadBusesForDate() {
                   ${availableSeats > 0 ? `${dict.availSeats}: ${availableSeats} ${dict.seatsUnit}` : dict.allBooked}
                 </p>
               </div>
-              <button type="button" onclick="openSeatModal('${trip.id}')" ${availableSeats <= 0 ? 'disabled' : ''}
-                class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold px-5 py-2.5 rounded-xl shadow text-sm transition cursor-pointer">
+              <button type="button" data-trip-id="${trip.id}" ${availableSeats <= 0 ? 'disabled' : ''}
+                class="open-seat-btn bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold px-5 py-2.5 rounded-xl shadow text-sm transition cursor-pointer">
                 ${dict.viewSeatsBtn}
               </button>
             </div>
@@ -303,7 +314,7 @@ let activeTripData = null;
 let selectedSeats = [];
 let modalUnsubscribe = null;
 
-window.openSeatModal = (tripId) => {
+function openSeatModal(tripId) {
   activeTripId = tripId;
   selectedSeats = [];
   updateFareSummary();
@@ -333,7 +344,9 @@ window.openSeatModal = (tripId) => {
 
     renderSeatGrid();
   });
-};
+}
+
+window.openSeatModal = openSeatModal;
 
 window.closeSeatModal = () => {
   document.getElementById('seatModal').classList.add('hidden');
