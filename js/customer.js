@@ -11,7 +11,6 @@ const PAYMENT_NUMBERS = {
   Tap:   "01316022355"
 };
 
-// দ্বিভাষিক ডিকশনারি (Bangla & English)
 const I18N = {
   bn: {
     toggleBtn: "🌐 EN",
@@ -161,6 +160,43 @@ window.toggleLanguage = () => {
   if (phone) fetchMyTickets(phone);
 };
 
+// From এবং To শহরের অটো-সাজেশন লোড করা (এড করা বাস ও ট্রিপ থেকে)
+function loadCitySuggestions() {
+  const fromSet = new Set();
+  const toSet = new Set();
+
+  const updateDatalists = () => {
+    const fromList = document.getElementById('fromCitiesList');
+    const toList = document.getElementById('toCitiesList');
+    if (fromList) {
+      fromList.innerHTML = Array.from(fromSet).map(c => `<option value="${c}">`).join('');
+    }
+    if (toList) {
+      toList.innerHTML = Array.from(toSet).map(c => `<option value="${c}">`).join('');
+    }
+  };
+
+  onSnapshot(collection(db, 'routes_and_buses'), (snap) => {
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.from) fromSet.add(data.from.trim());
+      if (data.to) toSet.add(data.to.trim());
+    });
+    updateDatalists();
+  });
+
+  onSnapshot(collection(db, 'trips'), (snap) => {
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.from) fromSet.add(data.from.trim());
+      if (data.to) toSet.add(data.to.trim());
+    });
+    updateDatalists();
+  });
+}
+
+loadCitySuggestions();
+
 const today = new Date().toISOString().split('T')[0];
 document.getElementById('searchDate').value = today;
 
@@ -208,26 +244,28 @@ function loadBusesForDate() {
 
     snapshot.forEach((docSnap) => {
       const trip = { id: docSnap.id, ...docSnap.data() };
-      const matchFrom = !fromQuery || trip.from.toLowerCase().includes(fromQuery);
-      const matchTo = !toQuery || trip.to.toLowerCase().includes(toQuery);
+      const matchFrom = !fromQuery || (trip.from && trip.from.toLowerCase().includes(fromQuery));
+      const matchTo = !toQuery || (trip.to && trip.to.toLowerCase().includes(toQuery));
 
       if (matchFrom && matchTo) {
         matchCount++;
+        const totalSeats = trip.totalSeats || 36;
         const occupiedSeats = Object.keys(trip.seats || {}).length;
-        const availableSeats = trip.totalSeats - occupiedSeats;
+        const availableSeats = totalSeats - occupiedSeats;
+        const boardingText = Array.isArray(trip.boardingPoints) ? trip.boardingPoints.join(' • ') : '';
 
         resultsDiv.innerHTML += `
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 hover:border-indigo-400 transition flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div class="space-y-1.5">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${trip.busType}</span>
-                <span class="text-xs font-semibold text-slate-500">${dict.coach}: ${trip.coachNo}</span>
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">${trip.busType || 'Bus'}</span>
+                <span class="text-xs font-semibold text-slate-500">${dict.coach}: ${trip.coachNo || ''}</span>
               </div>
               <h3 class="text-xl font-bold text-slate-900">${trip.busName}</h3>
               <p class="text-sm font-semibold text-slate-700">
                 📍 ${trip.from} ➔ ${trip.to} &nbsp;|&nbsp; ⏰ ${dict.depTime}: <span class="text-indigo-700">${trip.departureTime}</span>
               </p>
-              <p class="text-xs text-slate-500">${dict.stoppage}: ${trip.boardingPoints.join(' • ')}</p>
+              <p class="text-xs text-slate-500">${dict.stoppage}: ${boardingText}</p>
             </div>
 
             <div class="w-full md:w-auto flex md:flex-col justify-between items-center md:items-end border-t md:border-t-0 pt-3 md:pt-0 gap-2">
@@ -237,8 +275,8 @@ function loadBusesForDate() {
                   ${availableSeats > 0 ? `${dict.availSeats}: ${availableSeats} ${dict.seatsUnit}` : dict.allBooked}
                 </p>
               </div>
-              <button onclick="openSeatModal('${trip.id}')" ${availableSeats === 0 ? 'disabled' : ''}
-                class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold px-5 py-2.5 rounded-xl shadow text-sm transition">
+              <button type="button" onclick="openSeatModal('${trip.id}')" ${availableSeats <= 0 ? 'disabled' : ''}
+                class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-bold px-5 py-2.5 rounded-xl shadow text-sm transition cursor-pointer">
                 ${dict.viewSeatsBtn}
               </button>
             </div>
@@ -269,7 +307,8 @@ window.openSeatModal = (tripId) => {
   activeTripId = tripId;
   selectedSeats = [];
   updateFareSummary();
-  document.getElementById('seatModal').classList.remove('hidden');
+  const modal = document.getElementById('seatModal');
+  if (modal) modal.classList.remove('hidden');
 
   if (modalUnsubscribe) modalUnsubscribe();
 
@@ -277,14 +316,19 @@ window.openSeatModal = (tripId) => {
     if (!docSnap.exists()) return;
     activeTripData = { id: docSnap.id, ...docSnap.data() };
 
-    document.getElementById('modalBusTitle').textContent = `${activeTripData.busName} (${activeTripData.coachNo})`;
+    document.getElementById('modalBusTitle').textContent = `${activeTripData.busName} (${activeTripData.coachNo || ''})`;
     document.getElementById('modalBusSub').textContent = `${activeTripData.from} ➔ ${activeTripData.to} | ${activeTripData.journeyDate} | ${activeTripData.departureTime}`;
 
     const bSelect = document.getElementById('boardingSelect');
     const dSelect = document.getElementById('droppingSelect');
-    if (bSelect.options.length === 0) {
-      activeTripData.boardingPoints.forEach(p => bSelect.innerHTML += `<option value="${p}">${p}</option>`);
-      activeTripData.droppingPoints.forEach(p => dSelect.innerHTML += `<option value="${p}">${p}</option>`);
+    if (bSelect && bSelect.options.length === 0) {
+      const bPoints = Array.isArray(activeTripData.boardingPoints) && activeTripData.boardingPoints.length > 0
+        ? activeTripData.boardingPoints : [activeTripData.from];
+      const dPoints = Array.isArray(activeTripData.droppingPoints) && activeTripData.droppingPoints.length > 0
+        ? activeTripData.droppingPoints : [activeTripData.to];
+
+      bPoints.forEach(p => bSelect.innerHTML += `<option value="${p}">${p}</option>`);
+      dPoints.forEach(p => dSelect.innerHTML += `<option value="${p}">${p}</option>`);
     }
 
     renderSeatGrid();
@@ -300,9 +344,11 @@ window.closeSeatModal = () => {
 
 function renderSeatGrid() {
   const grid = document.getElementById('seatGridContainer');
+  if (!grid || !activeTripData) return;
   grid.innerHTML = '';
 
-  const rows = Math.ceil(activeTripData.totalSeats / 4);
+  const totalSeats = activeTripData.totalSeats || 36;
+  const rows = Math.ceil(totalSeats / 4);
   const rowLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
   const occupiedMap = activeTripData.seats || {};
 
@@ -391,7 +437,6 @@ document.getElementById('bookingSubmitForm').addEventListener('submit', async (e
   try {
     const cleanTrxId = document.getElementById('trxId').value.trim().toUpperCase();
 
-    // ১. ডুপ্লিকেট Transaction ID (TrxID) যাচাই
     const trxQuery = query(collection(db, 'bookings'), where('trxId', '==', cleanTrxId));
     const trxSnap = await getDocs(trxQuery);
     let isDuplicateTrx = false;
@@ -408,7 +453,6 @@ document.getElementById('bookingSubmitForm').addEventListener('submit', async (e
       return;
     }
 
-    // ২. সিট এখনো খালি আছে কি না যাচাই
     const tripRef = doc(db, 'trips', activeTripId);
     const freshSnap = await getDoc(tripRef);
     const latestSeats = freshSnap.data().seats || {};
