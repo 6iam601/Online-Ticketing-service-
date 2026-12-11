@@ -19,6 +19,7 @@ const ADMIN_I18N = {
     bookingRequestsHeading: "বুকিং ও পেমেন্ট রিকোয়েস্ট",
     filterPending: "অপেক্ষমাণ (Pending)",
     filterConfirmed: "কনফার্মড (Confirmed)",
+    filterRejected: "বাতিলকৃত (Cancelled)",
     filterAll: "সকল বুকিং",
     addTripHeading: "নতুন বাস সিডিউল (Trip) যোগ করুন",
     selectBusLabel: "বাস সিলেক্ট করুন",
@@ -29,7 +30,9 @@ const ADMIN_I18N = {
     addBusHeading: "নতুন বাস ও রুট যুক্ত করুন",
     busNameLabel: "বাসের নাম",
     coachNoLabel: "কোচ / গাড়ি নম্বর",
-    busTypeLabel: "বাসের ধরন ও সিট সংখ্যা",
+    busCategoryLabel: "বাসের ধরন (AC / Non-AC)",
+    manualSeatsLabel: "মোট সিট সংখ্যা (Manual)",
+    lastRow5Label: "শেষ সারিতে ৫টি সিট?",
     fromCityLabel: "যাত্রা শুরু (From)",
     toCityLabel: "গন্তব্য (To)",
     seatFareLabel: "প্রতি সিট ভাড়া (টাকা)",
@@ -44,6 +47,7 @@ const ADMIN_I18N = {
     printPlaceholder: "উপরে তারিখ এবং বাস নির্বাচন করলে এখানে প্রিন্ট-রেডি প্যাসেঞ্জার তালিকা চলে আসবে।",
     confirmBtn: "✓ কনফার্ম করুন",
     rejectBtn: "✕ বাতিল করুন",
+    cancelConfirmedBtn: "🗑️ টিকিট ক্যান্সেল করুন (সিট খালি হবে)",
     deleteBtn: "মুছুন",
     cancelTripBtn: "সিডিউল বাতিল",
     noBookings: "এই ক্যাটাগরিতে কোনো বুকিং নেই।"
@@ -60,6 +64,7 @@ const ADMIN_I18N = {
     bookingRequestsHeading: "Booking & Payment Requests",
     filterPending: "Pending Verification",
     filterConfirmed: "Confirmed Bookings",
+    filterRejected: "Cancelled / Rejected",
     filterAll: "All Bookings",
     addTripHeading: "Add New Bus Schedule (Trip)",
     selectBusLabel: "Select Bus",
@@ -70,7 +75,9 @@ const ADMIN_I18N = {
     addBusHeading: "Add New Bus & Route",
     busNameLabel: "Bus Name",
     coachNoLabel: "Coach / Vehicle No",
-    busTypeLabel: "Bus Type & Capacity",
+    busCategoryLabel: "Bus Category (AC / Non-AC)",
+    manualSeatsLabel: "Total Seats (Manual)",
+    lastRow5Label: "5 Seats in Last Row?",
     fromCityLabel: "From City",
     toCityLabel: "To City",
     seatFareLabel: "Fare per Seat (BDT)",
@@ -85,6 +92,7 @@ const ADMIN_I18N = {
     printPlaceholder: "Select a date and bus above to generate the print-ready passenger manifest.",
     confirmBtn: "✓ Confirm",
     rejectBtn: "✕ Reject",
+    cancelConfirmedBtn: "🗑️ Cancel Ticket (Release Seats)",
     deleteBtn: "Delete",
     cancelTripBtn: "Cancel Trip",
     noBookings: "No bookings found in this category."
@@ -127,16 +135,54 @@ window.switchTab = (tabName) => {
   activeBtn.classList.remove('border-transparent', 'text-indigo-200');
 };
 
+// সিট লিস্ট জেনারেটর ফাংশন (ম্যানুয়াল সিট ও শেষ সারিতে ৫ সিট সাপোর্টসহ)
+function generateSeatNumbers(totalSeats, hasLastRow5) {
+  const rowLetters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P'];
+  const seats = [];
+  let remaining = totalSeats;
+  let r = 0;
+
+  if (hasLastRow5 && totalSeats >= 5) {
+    const regularSeats = totalSeats - 5;
+    while (remaining > 5) {
+      const cols = Math.min(4, remaining - 5);
+      for (let c = 1; c <= cols; c++) {
+        seats.push(`${rowLetters[r]}${c}`);
+        remaining--;
+      }
+      r++;
+    }
+    // শেষ সারিতে ৫টি সিট
+    for (let c = 1; c <= 5; c++) {
+      seats.push(`${rowLetters[r]}${c}`);
+    }
+  } else {
+    while (remaining > 0) {
+      const cols = Math.min(4, remaining);
+      for (let c = 1; c <= cols; c++) {
+        seats.push(`${rowLetters[r]}${c}`);
+        remaining--;
+      }
+      r++;
+    }
+  }
+  return seats;
+}
+
+// বাস ও রুট যুক্ত করা
 document.getElementById('addBusForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const [busTypeLabel, totalSeats, seatLayout] = document.getElementById('busType').value.split('|');
+  const category = document.getElementById('busCategory').value;
+  const totalSeats = parseInt(document.getElementById('manualTotalSeats').value);
+  const hasLastRow5 = document.getElementById('hasLastRow5').value === 'yes';
+  const busTypeLabel = `${category} (${totalSeats} Seats${hasLastRow5 ? ' + Last 5' : ''})`;
 
   const busData = {
     busName: document.getElementById('busName').value.trim(),
     coachNo: document.getElementById('coachNo').value.trim(),
     busType: busTypeLabel,
-    totalSeats: parseInt(totalSeats),
-    seatLayout: seatLayout,
+    totalSeats: totalSeats,
+    hasLastRow5: hasLastRow5,
     from: document.getElementById('fromCity').value.trim(),
     to: document.getElementById('toCity').value.trim(),
     fare: parseInt(document.getElementById('seatFare').value),
@@ -147,6 +193,7 @@ document.getElementById('addBusForm').addEventListener('submit', async (e) => {
 
   await addDoc(collection(db, 'routes_and_buses'), busData);
   e.target.reset();
+  document.getElementById('manualTotalSeats').value = 40;
   alert(adminLang === 'bn' ? 'নতুন বাস ও রুট সফলভাবে যুক্ত হয়েছে!' : 'New bus and route added successfully!');
 });
 
@@ -163,12 +210,15 @@ onSnapshot(collection(db, 'routes_and_buses'), (snapshot) => {
     const id = docSnap.id;
     allBuses[id] = bus;
 
-    tripBusSelect.innerHTML += `<option value="${id}">${bus.busName} (${bus.coachNo}) - ${bus.from} ➔ ${bus.to}</option>`;
+    tripBusSelect.innerHTML += `<option value="${id}">${bus.busName} (${bus.coachNo}) - ${bus.from} ➔ ${bus.to} [${bus.totalSeats} Seats]</option>`;
 
     busesList.innerHTML += `
       <div class="p-4 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-start">
         <div>
-          <span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">${bus.busType}</span>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="text-xs font-bold bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded-full">${bus.busType}</span>
+            ${bus.hasLastRow5 ? `<span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Last Row: 5 Seats</span>` : ''}
+          </div>
           <h4 class="font-bold text-slate-800 text-lg mt-1">${bus.busName} <span class="text-sm text-slate-500">(${bus.coachNo})</span></h4>
           <p class="text-sm font-semibold text-slate-700 mt-1">${bus.from} ➔ ${bus.to} | Fare: ৳${bus.fare}</p>
           <p class="text-xs text-slate-500 mt-1">Boarding: ${bus.boardingPoints.join(', ')}</p>
@@ -185,6 +235,7 @@ window.deleteBus = async (id) => {
   }
 };
 
+// সিডিউল তৈরি
 document.getElementById('createTripForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const busId = document.getElementById('tripBusSelect').value;
@@ -197,7 +248,7 @@ document.getElementById('createTripForm').addEventListener('submit', async (e) =
     coachNo: bus.coachNo,
     busType: bus.busType,
     totalSeats: bus.totalSeats,
-    seatLayout: bus.seatLayout,
+    hasLastRow5: bus.hasLastRow5 || false,
     from: bus.from,
     to: bus.to,
     fare: bus.fare,
@@ -231,6 +282,7 @@ onSnapshot(query(collection(db, 'trips'), orderBy('journeyDate', 'desc')), (snap
           <div class="flex items-center gap-2">
             <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">${t.journeyDate}</span>
             <span class="font-bold text-slate-800">${t.departureTime}</span>
+            ${t.hasLastRow5 ? `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded">Last 5</span>` : ''}
           </div>
           <h4 class="font-bold text-slate-900 mt-1">${t.busName} (${t.coachNo}) — ${t.from} ➔ ${t.to}</h4>
           <p class="text-xs text-slate-600 mt-0.5">Booked: ${bookedCount} / ${t.totalSeats} | Fare: ৳${t.fare}</p>
@@ -249,6 +301,7 @@ window.deleteTrip = async (id) => {
   }
 };
 
+// বুকিং লিস্ট ও ক্যান্সেল সিস্টেম
 let allBookings = [];
 onSnapshot(query(collection(db, 'bookings'), orderBy('createdAt', 'desc')), (snapshot) => {
   allBookings = [];
@@ -284,8 +337,33 @@ function renderBookings() {
     const statusBadge = b.status === 'confirmed'
       ? `<span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-2.5 py-1 rounded-full">✓ Confirmed</span>`
       : b.status === 'rejected'
-      ? `<span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full">✕ Rejected</span>`
+      ? `<span class="bg-red-100 text-red-700 text-xs font-bold px-2.5 py-1 rounded-full">✕ Cancelled</span>`
       : `<span class="bg-amber-100 text-amber-800 text-xs font-bold px-2.5 py-1 rounded-full">⏳ Pending</span>`;
+
+    let actionButtons = '';
+    if (b.status === 'pending') {
+      actionButtons = `
+        <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
+          <button onclick="verifyBooking('${b.id}', '${b.tripId}', '${b.selectedSeats.join(',')}', 'confirmed')"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">
+            ${dict.confirmBtn}
+          </button>
+          <button onclick="verifyBooking('${b.id}', '${b.tripId}', '${b.selectedSeats.join(',')}', 'rejected')"
+            class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2 rounded-xl text-sm border border-red-200">
+            ${dict.rejectBtn}
+          </button>
+        </div>
+      `;
+    } else if (b.status === 'confirmed') {
+      actionButtons = `
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <button onclick="verifyBooking('${b.id}', '${b.tripId}', '${b.selectedSeats.join(',')}', 'rejected')"
+            class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl text-xs shadow-sm transition">
+            ${dict.cancelConfirmedBtn}
+          </button>
+        </div>
+      `;
+    }
 
     container.innerHTML += `
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
@@ -311,25 +389,20 @@ function renderBookings() {
             <p>TrxID: <strong class="select-all text-red-600 font-mono text-sm">${b.trxId}</strong></p>
           </div>
         </div>
-
-        ${b.status === 'pending' ? `
-          <div class="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button onclick="verifyBooking('${b.id}', '${b.tripId}', '${b.selectedSeats.join(',')}', 'confirmed')"
-              class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">
-              ${dict.confirmBtn}
-            </button>
-            <button onclick="verifyBooking('${b.id}', '${b.tripId}', '${b.selectedSeats.join(',')}', 'rejected')"
-              class="bg-red-50 hover:bg-red-100 text-red-600 font-bold py-2 rounded-xl text-sm border border-red-200">
-              ${dict.rejectBtn}
-            </button>
-          </div>
-        ` : ''}
+        ${actionButtons}
       </div>
     `;
   });
 }
 
 window.verifyBooking = async (bookingId, tripId, seatsStr, action) => {
+  if (action === 'rejected') {
+    const confirmMsg = adminLang === 'bn'
+      ? 'আপনি কি নিশ্চিত এই টিকিটটি বাতিল করতে চান? বাতিল করলে সিটগুলো আবার খালি হয়ে যাবে।'
+      : 'Are you sure you want to cancel this ticket? The seats will become available again.';
+    if (!confirm(confirmMsg)) return;
+  }
+
   const seats = seatsStr.split(',');
   const tripRef = doc(db, 'trips', tripId);
   const tripSnap = await getDoc(tripRef);
@@ -347,9 +420,12 @@ window.verifyBooking = async (bookingId, tripId, seatsStr, action) => {
   }
 
   await updateDoc(doc(db, 'bookings', bookingId), { status: action });
-  alert(action === 'confirmed' ? 'Ticket Confirmed!' : 'Booking Rejected & Seats Released.');
+  alert(action === 'confirmed'
+    ? (adminLang === 'bn' ? 'টিকিট কনফার্ম হয়েছে!' : 'Ticket Confirmed!')
+    : (adminLang === 'bn' ? 'টিকিট ক্যান্সেল হয়েছে এবং সিটগুলো খালি করা হয়েছে।' : 'Ticket Cancelled & Seats Released.'));
 };
 
+// প্রিন্ট ট্রিপ শিট (Last Row 5 Seats সাপোর্টসহ)
 document.getElementById('printDateFilter').addEventListener('change', (e) => {
   const selectedDate = e.target.value;
   const select = document.getElementById('printTripSelect');
@@ -377,43 +453,39 @@ document.getElementById('printTripSelect').addEventListener('change', (e) => {
     });
   });
 
-  const rows = Math.ceil(trip.totalSeats / 4);
-  const rowLetters = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+  const allSeatNos = generateSeatNumbers(trip.totalSeats || 40, trip.hasLastRow5 || false);
   let tableRows = '';
   let totalBooked = 0;
   let totalCollection = 0;
 
-  for (let r = 0; r < rows; r++) {
-    for (let c = 1; c <= 4; c++) {
-      const seatNo = `${rowLetters[r]}${c}`;
-      const passenger = seatPassengerMap[seatNo];
-      if (passenger) {
-        totalBooked++;
-        totalCollection += trip.fare;
-        tableRows += `
-          <tr class="border-b border-slate-300 text-left">
-            <td class="py-2 px-3 font-bold border-r border-slate-300">${seatNo}</td>
-            <td class="py-2 px-3 font-semibold border-r border-slate-300">${passenger.passengerName}</td>
-            <td class="py-2 px-3 border-r border-slate-300">${passenger.passengerPhone}</td>
-            <td class="py-2 px-3 border-r border-slate-300">${passenger.boardingPoint}</td>
-            <td class="py-2 px-3 border-r border-slate-300">${passenger.droppingPoint}</td>
-            <td class="py-2 px-3 text-emerald-700 font-bold">PAID (${passenger.paymentMethod})</td>
-          </tr>
-        `;
-      } else {
-        tableRows += `
-          <tr class="border-b border-slate-300 text-left text-slate-400">
-            <td class="py-2 px-3 font-bold border-r border-slate-300 text-slate-700">${seatNo}</td>
-            <td class="py-2 px-3 border-r border-slate-300">— Empty —</td>
-            <td class="py-2 px-3 border-r border-slate-300"></td>
-            <td class="py-2 px-3 border-r border-slate-300"></td>
-            <td class="py-2 px-3 border-r border-slate-300"></td>
-            <td class="py-2 px-3"></td>
-          </tr>
-        `;
-      }
+  allSeatNos.forEach(seatNo => {
+    const passenger = seatPassengerMap[seatNo];
+    if (passenger) {
+      totalBooked++;
+      totalCollection += trip.fare;
+      tableRows += `
+        <tr class="border-b border-slate-300 text-left">
+          <td class="py-2 px-3 font-bold border-r border-slate-300">${seatNo}</td>
+          <td class="py-2 px-3 font-semibold border-r border-slate-300">${passenger.passengerName}</td>
+          <td class="py-2 px-3 border-r border-slate-300">${passenger.passengerPhone}</td>
+          <td class="py-2 px-3 border-r border-slate-300">${passenger.boardingPoint}</td>
+          <td class="py-2 px-3 border-r border-slate-300">${passenger.droppingPoint}</td>
+          <td class="py-2 px-3 text-emerald-700 font-bold">PAID (${passenger.paymentMethod})</td>
+        </tr>
+      `;
+    } else {
+      tableRows += `
+        <tr class="border-b border-slate-300 text-left text-slate-400">
+          <td class="py-2 px-3 font-bold border-r border-slate-300 text-slate-700">${seatNo}</td>
+          <td class="py-2 px-3 border-r border-slate-300">— Empty —</td>
+          <td class="py-2 px-3 border-r border-slate-300"></td>
+          <td class="py-2 px-3 border-r border-slate-300"></td>
+          <td class="py-2 px-3 border-r border-slate-300"></td>
+          <td class="py-2 px-3"></td>
+        </tr>
+      `;
     }
-  }
+  });
 
   manifestDiv.innerHTML = `
     <div class="text-left text-slate-900">
