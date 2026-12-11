@@ -2,7 +2,7 @@
 import { db } from './firebase-config.js';
 import {
   collection, addDoc, doc, updateDoc, onSnapshot,
-  query, where, serverTimestamp, getDoc
+  query, where, serverTimestamp, getDoc, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const PAYMENT_NUMBERS = {
@@ -60,6 +60,7 @@ const I18N = {
     processingBtn: "বুকিং প্রসেস হচ্ছে...",
     maxSeatsAlert: "একবারে সর্বোচ্চ ৪টি সিট বুক করা যাবে।",
     selectSeatAlert: "দয়া করে বাম পাশের ম্যাপ থেকে অন্তত ১টি সিট সিলেক্ট করুন!",
+    duplicateTrxAlert: "দুঃখিত! এই Transaction ID (TrxID) ইতিমধ্যে ব্যবহার করা হয়েছে। একই ট্রাঞ্জেকশন আইডি দিয়ে দ্বিতীয়বার বুকিং করা যাবে না।",
     bookingSuccessAlert: "অভিনন্দন! আপনার বুকিং রিকোয়েস্ট জমা হয়েছে। অ্যাডমিন পেমেন্ট যাচাই করে কনফার্ম করলেই 'আমার টিকিট' অপশন থেকে টিকিট ডাউনলোড করতে পারবেন।",
     statusConfirmed: "✓ কনফার্মড (Confirmed)",
     statusRejected: "✕ বাতিল (Rejected)",
@@ -118,6 +119,7 @@ const I18N = {
     processingBtn: "Processing Booking...",
     maxSeatsAlert: "Maximum 4 seats can be booked at once.",
     selectSeatAlert: "Please select at least 1 seat from the seat map!",
+    duplicateTrxAlert: "Sorry! This Transaction ID (TrxID) has already been used. You cannot use the same TrxID twice.",
     bookingSuccessAlert: "Congratulations! Your booking request is submitted. Once admin verifies payment, you can download your ticket from 'My Tickets'.",
     statusConfirmed: "✓ Confirmed",
     statusRejected: "✕ Rejected",
@@ -387,6 +389,26 @@ document.getElementById('bookingSubmitForm').addEventListener('submit', async (e
   btn.disabled = true;
 
   try {
+    const cleanTrxId = document.getElementById('trxId').value.trim().toUpperCase();
+
+    // ১. ডুপ্লিকেট Transaction ID (TrxID) যাচাই
+    const trxQuery = query(collection(db, 'bookings'), where('trxId', '==', cleanTrxId));
+    const trxSnap = await getDocs(trxQuery);
+    let isDuplicateTrx = false;
+    trxSnap.forEach((docItem) => {
+      if (docItem.data().status !== 'rejected') {
+        isDuplicateTrx = true;
+      }
+    });
+
+    if (isDuplicateTrx) {
+      alert(dict.duplicateTrxAlert);
+      btn.textContent = dict.confirmBookingBtn;
+      btn.disabled = false;
+      return;
+    }
+
+    // ২. সিট এখনো খালি আছে কি না যাচাই
     const tripRef = doc(db, 'trips', activeTripId);
     const freshSnap = await getDoc(tripRef);
     const latestSeats = freshSnap.data().seats || {};
@@ -419,7 +441,7 @@ document.getElementById('bookingSubmitForm').addEventListener('submit', async (e
       totalAmount: selectedSeats.length * activeTripData.fare,
       paymentMethod: payMethod,
       senderNumber: document.getElementById('senderNumber').value.trim(),
-      trxId: document.getElementById('trxId').value.trim().toUpperCase(),
+      trxId: cleanTrxId,
       status: 'pending',
       createdAt: serverTimestamp()
     };
