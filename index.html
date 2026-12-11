@@ -34,10 +34,10 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 md:gap-2">
-        <button onclick="toggleLanguage()" id="langToggleBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-2.5 py-1.5 rounded-xl text-xs shadow transition">
+        <button type="button" onclick="toggleLanguage()" id="langToggleBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-2.5 py-1.5 rounded-xl text-xs shadow transition">
           🌐 EN
         </button>
-        <button onclick="showSection('mytickets')" data-i18n="myTicketsBtn" class="bg-white text-indigo-700 hover:bg-blue-50 font-bold px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm shadow transition">
+        <button type="button" onclick="showSection('mytickets')" data-i18n="myTicketsBtn" class="bg-white text-indigo-700 hover:bg-blue-50 font-bold px-2.5 md:px-3.5 py-1.5 md:py-2 rounded-xl text-xs md:text-sm shadow transition">
           🎫 আমার টিকিট
         </button>
         <a href="./admin/login.html" class="bg-indigo-900/60 hover:bg-indigo-950 text-white border border-indigo-400/40 font-semibold px-2.5 py-1.5 md:py-2 rounded-xl text-xs transition">
@@ -88,7 +88,7 @@
       <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 no-print">
         <div class="flex justify-between items-center mb-4">
           <h2 data-i18n="findTicketHeading" class="text-lg font-bold text-slate-800">🎫 আপনার বুকিং ও ই-টিকিট খুঁজুন</h2>
-          <button onclick="showSection('search')" data-i18n="backBtn" class="text-indigo-600 text-sm font-semibold hover:underline">← ফিরে যান</button>
+          <button type="button" onclick="showSection('search')" data-i18n="backBtn" class="text-indigo-600 text-sm font-semibold hover:underline">← ফিরে যান</button>
         </div>
         <form id="checkTicketForm" class="flex flex-col sm:flex-row gap-3">
           <input type="tel" id="lookupPhone" required data-i18n-ph="lookupPh" placeholder="বুকিংয়ের সময় দেওয়া মোবাইল নম্বর লিখুন (যেমন: 017XXXXXXXX)"
@@ -103,14 +103,14 @@
 
   </main>
 
-  <div id="seatModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden overflow-y-auto p-3 md:p-6">
+  <div id="seatModal" class="fixed inset-0 bg-slate-900/75 z-50 hidden overflow-y-auto p-3 md:p-6">
     <div class="bg-white max-w-4xl mx-auto rounded-2xl shadow-2xl overflow-hidden my-4">
       <div class="bg-indigo-700 text-white px-5 py-4 flex justify-between items-center">
         <div>
           <h3 id="modalBusTitle" class="font-bold text-lg">Bus Name</h3>
           <p id="modalBusSub" class="text-xs text-indigo-200">Route & Time</p>
         </div>
-        <button type="button" onclick="closeSeatModal()" class="bg-white/20 hover:bg-white/30 w-8 h-8 rounded-full font-bold text-lg">✕</button>
+        <button type="button" onclick="closeSeatModal()" class="bg-white/20 hover:bg-white/30 w-9 h-9 rounded-full font-bold text-lg">✕</button>
       </div>
 
       <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -220,6 +220,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/customer.js?v=3"></script>
+  <script type="module" src="./js/customer.js?v=5"></script>
 </body>
 </html>
