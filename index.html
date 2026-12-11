@@ -57,13 +57,15 @@
         <form id="searchForm" class="grid grid-cols-1 md:grid-cols-4 gap-3.5 items-end">
           <div>
             <label data-i18n="fromLabel" class="block text-xs font-bold text-slate-600 mb-1">যাত্রা শুরু (From)</label>
-            <input type="text" id="searchFrom" data-i18n-ph="fromPh" placeholder="যেমন: ঢাকা (খালি রাখলে সব দেখাবে)"
+            <input type="text" id="searchFrom" list="fromCitiesList" data-i18n-ph="fromPh" placeholder="যেমন: ঢাকা (খালি রাখলে সব দেখাবে)"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+            <datalist id="fromCitiesList"></datalist>
           </div>
           <div>
             <label data-i18n="toLabel" class="block text-xs font-bold text-slate-600 mb-1">গন্তব্য (To)</label>
-            <input type="text" id="searchTo" data-i18n-ph="toPh" placeholder="যেমন: যশোর"
+            <input type="text" id="searchTo" list="toCitiesList" data-i18n-ph="toPh" placeholder="যেমন: যশোর"
               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none text-sm">
+            <datalist id="toCitiesList"></datalist>
           </div>
           <div>
             <label data-i18n="dateLabel" class="block text-xs font-bold text-slate-600 mb-1">যাত্রার তারিখ</label>
@@ -108,7 +110,7 @@
           <h3 id="modalBusTitle" class="font-bold text-lg">Bus Name</h3>
           <p id="modalBusSub" class="text-xs text-indigo-200">Route & Time</p>
         </div>
-        <button onclick="closeSeatModal()" class="bg-white/20 hover:bg-white/30 w-8 h-8 rounded-full font-bold text-lg">✕</button>
+        <button type="button" onclick="closeSeatModal()" class="bg-white/20 hover:bg-white/30 w-8 h-8 rounded-full font-bold text-lg">✕</button>
       </div>
 
       <div class="p-5 grid grid-cols-1 md:grid-cols-12 gap-6">
@@ -218,6 +220,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/customer.js"></script>
+  <script type="module" src="./js/customer.js?v=3"></script>
 </body>
 </html>
