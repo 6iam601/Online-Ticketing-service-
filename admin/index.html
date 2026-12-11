@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard - Bus Ticketing Pro</title>
+  <title>Admin Dashboard - SmartBus BD</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -70,6 +70,7 @@
         <select id="bookingFilter" class="bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
           <option value="pending" data-i18n="filterPending">অপেক্ষমাণ (Pending)</option>
           <option value="confirmed" data-i18n="filterConfirmed">কনফার্মড (Confirmed)</option>
+          <option value="rejected" data-i18n="filterRejected">বাতিলকৃত (Cancelled/Rejected)</option>
           <option value="all" data-i18n="filterAll">সকল বুকিং</option>
         </select>
       </div>
@@ -111,7 +112,7 @@
     <section id="sec-buses" class="tab-section hidden space-y-6">
       <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
         <h2 data-i18n="addBusHeading" class="text-lg font-bold text-slate-800 mb-4">নতুন বাস ও রুট যুক্ত করুন</h2>
-        <form id="addBusForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <form id="addBusForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
             <label data-i18n="busNameLabel" class="block text-sm font-semibold text-slate-700 mb-1">বাসের নাম</label>
             <input type="text" id="busName" placeholder="Hanif Enterprise" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
@@ -121,12 +122,23 @@
             <input type="text" id="coachNo" placeholder="405-AC" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
           </div>
           <div>
-            <label data-i18n="busTypeLabel" class="block text-sm font-semibold text-slate-700 mb-1">বাসের ধরন ও সিট সংখ্যা</label>
-            <select id="busType" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
-              <option value="Non-AC (36 Seats)|36|2x2">Non-AC (36 Seats - 2x2)</option>
-              <option value="Non-AC (40 Seats)|40|2x2">Non-AC (40 Seats - 2x2)</option>
-              <option value="AC Business (28 Seats)|28|1x2">AC Business (28 Seats - 1x2)</option>
-              <option value="AC Economy (36 Seats)|36|2x2">AC Economy (36 Seats - 2x2)</option>
+            <label data-i18n="busCategoryLabel" class="block text-sm font-semibold text-slate-700 mb-1">বাসের ধরন (AC / Non-AC)</label>
+            <select id="busCategory" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+              <option value="Non-AC">Non-AC</option>
+              <option value="AC Business">AC Business</option>
+              <option value="AC Economy">AC Economy</option>
+              <option value="Sleeper Coach">Sleeper Coach</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="manualSeatsLabel" class="block text-sm font-semibold text-slate-700 mb-1">মোট সিট সংখ্যা (Manual)</label>
+            <input type="number" id="manualTotalSeats" min="10" max="65" value="40" placeholder="যেমন: 36, 40, 41, 45" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
+          </div>
+          <div>
+            <label data-i18n="lastRow5Label" class="block text-sm font-semibold text-slate-700 mb-1">শেষ সারিতে ৫টি সিট?</label>
+            <select id="hasLastRow5" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white">
+              <option value="no">না (সব সারিতে ৪টি সিট - 2x2)</option>
+              <option value="yes">হ্যাঁ (শেষ সারিতে ৫টি সিট থাকবে)</option>
             </select>
           </div>
           <div>
@@ -141,15 +153,15 @@
             <label data-i18n="seatFareLabel" class="block text-sm font-semibold text-slate-700 mb-1">প্রতি সিট ভাড়া (টাকা)</label>
             <input type="number" id="seatFare" placeholder="850" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2 lg:col-span-2">
             <label data-i18n="boardingPointsLabel" class="block text-sm font-semibold text-slate-700 mb-1">বোর্ডিং পয়েন্ট ও স্টপেজসমূহ (কমা দিয়ে লিখুন)</label>
             <input type="text" id="boardingPoints" placeholder="Abdullahpur (10:00 PM), Gabtoli (10:45 PM)" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2 lg:col-span-2">
             <label data-i18n="droppingPointsLabel" class="block text-sm font-semibold text-slate-700 mb-1">নামার স্থান / ড্রপিং পয়েন্ট (কমা দিয়ে লিখুন)</label>
             <input type="text" id="droppingPoints" placeholder="Monihar Counter, New Market Jashore" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5">
           </div>
-          <div class="md:col-span-3">
+          <div class="md:col-span-2 lg:col-span-4">
             <button type="submit" data-i18n="saveBusBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl shadow">
               ✓ বাস ও রুট সেভ করুন
             </button>
@@ -194,6 +206,6 @@
 
   </main>
 
-  <script type="module" src="../js/admin.js"></script>
+  <script type="module" src="../js/admin.js?v=4"></script>
 </body>
 </html>
